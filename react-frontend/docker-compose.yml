@@ -1,0 +1,44 @@
+version: "3.9"
+
+services:
+  # .NET API
+  dotnet-api:
+    build: ./dotnet-api
+    ports:
+      - "5000:5000"
+    environment:
+      - ASPNETCORE_URLS=http://+:5000
+      - REDIS_HOST=redis
+    depends_on:
+      - redis
+
+  # Node.js API
+  node-api:
+    build: ./node-api
+    ports:
+      - "4000:4000"
+    environment:
+      - REDIS_HOST=redis
+    depends_on:
+      - redis
+
+  # React Frontend
+  react-frontend:
+    build: ./react-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - dotnet-api
+      - node-api
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+
+volumes:
+  redisdata:
